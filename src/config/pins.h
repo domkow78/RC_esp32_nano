@@ -1,5 +1,7 @@
 #pragma once
 
+#include <Arduino.h>
+
 namespace config {
 
 inline constexpr int kPinNrf24Irq = 2;

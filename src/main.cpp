@@ -1,13 +1,15 @@
+#include <Arduino.h>
+
 #include "managers/system_manager.h"
 
-int main() {
-    SystemManager systemManager;
+namespace {
+SystemManager systemManager;
+}  // namespace
 
+void setup() {
     systemManager.begin();
+}
 
-    while (true) {
-        systemManager.update();
-    }
-
-    return 0;
+void loop() {
+    systemManager.update();
 }

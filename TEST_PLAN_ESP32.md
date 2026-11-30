@@ -7,17 +7,17 @@ Zweryfikować, że firmware jest gotowy do podstawowego testu na docelowym modul
 ## Zakres minimalny
 
 ### 1. Konfiguracja builda
-- [ ] dodać poprawny projekt PlatformIO dla Nano ESP32
-- [ ] ustawić `board = arduino-nano-esp32`
-- [ ] ustawić `framework = arduino`
-- [ ] dodać zależności:
+- [x] dodać poprawny projekt PlatformIO dla Nano ESP32
+- [x] ustawić `board = arduino_nano_esp32`
+- [x] ustawić `framework = arduino`
+- [x] dodać zależności:
   - `RF24`
   - `ESPAsyncWebServer`
-- [ ] sprawdzić, że build przechodzi bez błędów środowiskowych
+- [x] sprawdzić, że build przechodzi bez błędów środowiskowych
 
 ### 2. Weryfikacja kompilacji
-- [ ] uruchomić kompilację lokalnie
-- [ ] poprawić ewentualne błędy include / API / typów
+- [x] uruchomić kompilację lokalnie
+- [x] poprawić ewentualne błędy include / API / typów
 - [ ] potwierdzić, że firmware bootuje na ESP32
 
 ### 3. Prawidłowa konfiguracja pinów
