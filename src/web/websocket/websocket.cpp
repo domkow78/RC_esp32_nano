@@ -2,6 +2,8 @@
 
 #include <cstdio>
 
+#include "../../utils/logger.h"
+
 #if defined(ARDUINO_ARCH_ESP32) && __has_include(<ESPAsyncWebServer.h>)
 #define RC_HAS_ASYNC_WS 1
 #include <ESPAsyncWebServer.h>
@@ -24,6 +26,24 @@ void initializeServerOnce() {
     g_server.on("/health", HTTP_GET, [](AsyncWebServerRequest* request) {
         request->send(200, "text/plain", "ok");
     });
+    g_webSocket.onEvent([](AsyncWebSocket* server, AsyncWebSocketClient* client,
+                           AwsEventType type, void* arg, uint8_t* data, size_t len) {
+        (void)arg;
+        (void)data;
+        (void)len;
+        if (type == WS_EVT_CONNECT) {
+            LOGI("WEB", "websocket client #%lu connected from %s, clients=%u",
+                 static_cast<unsigned long>(client->id()),
+                 client->remoteIP().toString().c_str(),
+                 static_cast<unsigned int>(server->count()));
+        } else if (type == WS_EVT_DISCONNECT) {
+            LOGI("WEB", "websocket client #%lu disconnected",
+                 static_cast<unsigned long>(client->id()));
+        } else if (type == WS_EVT_ERROR) {
+            LOGW("WEB", "websocket client #%lu error",
+                 static_cast<unsigned long>(client->id()));
+        }
+    });
     g_server.addHandler(&g_webSocket);
     g_server.begin();
     g_serverInitialized = true;
@@ -39,8 +59,10 @@ void WebSocketPublisher::begin() {
 #if RC_HAS_ASYNC_WS
     initializeServerOnce();
     serverActive_ = true;
+    LOGI("WEB", "HTTP server UP on port 80 (routes: /health, websocket /ws)");
 #else
     serverActive_ = false;
+    LOGW("WEB", "built without ESPAsyncWebServer, HTTP/websocket disabled");
 #endif
 }
 

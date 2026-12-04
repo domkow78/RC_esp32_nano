@@ -18,22 +18,22 @@ Zweryfikować, że firmware jest gotowy do podstawowego testu na docelowym modul
 ### 2. Weryfikacja kompilacji
 - [x] uruchomić kompilację lokalnie
 - [x] poprawić ewentualne błędy include / API / typów
-- [ ] potwierdzić, że firmware bootuje na ESP32
+- [x] potwierdzić, że firmware bootuje na ESP32 (AP `RC_ESP32_NANO_V3` widoczny po starcie)
 
 ### 3. Prawidłowa konfiguracja pinów
-- [ ] zweryfikować mapę pinów dla:
+- [x] zweryfikować mapę pinów dla:
   - ESC
   - serwo
   - nRF24
   - Wi‑Fi / debug serial
-- [ ] sprawdzić, czy nie ma konfliktów GPIO
-- [ ] potwierdzić kompatybilność z Arduino Nano ESP32
+- [x] sprawdzić, czy nie ma konfliktów GPIO
+- [x] potwierdzić kompatybilność z Arduino Nano ESP32 (numeracja Dx dzięki `BOARD_HAS_PIN_REMAP`)
 
 ### 4. Podstawowa inicjalizacja systemu
-- [ ] uruchomić `SystemManager`
-- [ ] sprawdzić przejście przez `Init -> Ready -> Manual`
+- [x] uruchomić `SystemManager`
+- [x] sprawdzić przejście przez `Init -> Ready -> Manual`
 - [ ] sprawdzić działanie `failsafe`
-- [ ] zweryfikować logi systemowe
+- [x] zweryfikować logi systemowe (serial 115200, raport `STAT` co 5 s)
 
 ### 5. Radio nRF24
 - [ ] podłączyć moduł nRF24L01 do docelowego ESP32
@@ -49,7 +49,7 @@ Zweryfikować, że firmware jest gotowy do podstawowego testu na docelowym modul
 - [ ] potwierdzić brak przypadkowych skoków PWM
 
 ### 7. Wi‑Fi i diagnostyka
-- [ ] uruchomić AP Wi‑Fi
+- [x] uruchomić AP Wi‑Fi
 - [ ] sprawdzić dostęp do panelu WWW
 - [ ] sprawdzić WebSocket telemetry
 - [ ] potwierdzić, że stan pojazdu jest widoczny w czasie rzeczywistym

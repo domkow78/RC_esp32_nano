@@ -61,6 +61,14 @@ struct HeartbeatPayload {
     std::uint8_t errorCode = 0;
 };
 
+// Values of StatusPayload::statusCode (first byte of a STATUS payload).
+// Note: this is a state, not an error code - Ok must not be reported as an error.
+enum class StatusCode : std::uint8_t {
+    Unknown = 0,
+    Ok = 1,
+    Failsafe = 2
+};
+
 struct StatusPayload {
     std::uint8_t statusCode = 0;
     std::uint8_t statusFlags = 0;

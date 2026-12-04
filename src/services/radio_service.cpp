@@ -177,7 +177,8 @@ bool RadioService::failsafeActive() const {
 void RadioService::buildStatusFrame() {
     currentFrame_.header.type = static_cast<std::uint8_t>(protocol::PacketType::Status);
     currentFrame_.payloadLength = 2;
-    currentFrame_.payload[0] = static_cast<std::uint8_t>(failsafeActive_ ? 2U : 1U);
+    currentFrame_.payload[0] = static_cast<std::uint8_t>(
+        failsafeActive_ ? protocol::StatusCode::Failsafe : protocol::StatusCode::Ok);
 
     std::uint8_t flags = 0;
     if (linkAlive_) {

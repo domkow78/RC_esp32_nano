@@ -17,6 +17,20 @@ enum class OperatingMode {
 	SafeStop
 };
 
+inline const char* operatingModeName(OperatingMode mode) {
+	switch (mode) {
+		case OperatingMode::Boot:     return "Boot";
+		case OperatingMode::Init:     return "Init";
+		case OperatingMode::Ready:    return "Ready";
+		case OperatingMode::Manual:   return "Manual";
+		case OperatingMode::SemiAuto: return "SemiAuto";
+		case OperatingMode::Auto:     return "Auto";
+		case OperatingMode::Error:    return "Error";
+		case OperatingMode::SafeStop: return "SafeStop";
+	}
+	return "?";
+}
+
 struct VehicleState {
 	BatteryState battery;
 	Configuration configuration;
