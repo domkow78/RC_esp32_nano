@@ -2,6 +2,8 @@
 
 A remotely controlled RC car project developed across multiple hardware and software versions.
 
+> 📘 **Detailed V3 firmware documentation (in Polish), describing the actual state of the code: [docs/](docs/README.md)**
+
 ## 📖 Overview
 
 This repository contains two main development lines:
