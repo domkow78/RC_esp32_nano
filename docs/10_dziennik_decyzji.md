@@ -131,3 +131,22 @@ i daje kod 2, ten sam co failsafe lokalny.
 
 **Dlaczego.** Dokumentacja zmienia się w tym samym commicie co kod, więc się z nim nie rozjeżdża. GitHub wyświetla
 Markdown i diagramy Mermaid. W razie potrzeby da się ją później wyeksportować do Confluence albo zrobić z niej stronę (MkDocs).
+
+---
+
+## D9. Napęd różnicowy dla kolejnej platformy (P3)
+
+**Data:** 2026-12-18
+
+**Kontekst.** Podwozie P1 (4 silniki DC, komendy dyskretne) nie dawało płynnej regulacji. Podwozie P2 (BLDC, ESC + serwo)
+okazało się za szybkie do precyzyjnej jazdy. Docelowo projekt ma prowadzić do autonomicznego łazika podwórkowego.
+Rozważane warianty: crawler z serwem i enkoderem, sensored BLDC o niskim KV, napęd różnicowy na motoreduktorach z enkoderami.
+
+**Decyzja.** Platforma P3 ma napęd różnicowy: motoreduktory z enkoderami, mostki H i PID prędkości na ESP32.
+Napęd sterowany poleceniem (v, ω) w jednostkach fizycznych, z odometrią.
+
+**Dlaczego.** Najlepsza precyzja i odometria, obrót w miejscu, prosta fuzja z IMU i LiDAR-em. Ten sam model sterowania
+skaluje się do łazika z silnikami piastowymi (P5).
+
+**Konsekwencje.** Nowa warstwa `DriveTrain`, PID w szybszym takcie niż pętla 20 ms, zmiana poleceń w VCP.
+Napęd ESC + serwo zostaje jako implementacja zgodności z P2. Plan etapów: [12. Plan rozwoju platformy](12_plan_rozwoju_platformy.md).

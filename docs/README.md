@@ -22,6 +22,7 @@ Opisuje **stan faktyczny kodu** (stan na 2026-12-04, commit `970e744`), a nie ty
 | 9 | [Rozwiązywanie problemów](09_rozwiazywanie_problemow.md) | objaw → przyczyna → rozwiązanie |
 | 10 | [Dziennik decyzji](10_dziennik_decyzji.md) | dlaczego zrobiliśmy to tak, a nie inaczej |
 | 11 | [Znane problemy i rozbieżności](11_znane_problemy.md) | lista błędów, braków i niezgodności ze specyfikacją |
+| 12 | [Plan rozwoju platformy](12_plan_rozwoju_platformy.md) | **plan na przyszłość**: podwozia P1–P5, od platformy domowej do łazika patrolującego |
 
 ## Stan w skrócie
 
