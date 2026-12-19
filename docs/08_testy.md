@@ -1,6 +1,7 @@
 # 8. Testy
 
 Plan testów pierwszego uruchomienia na płytce: [TEST_PLAN_ESP32.md](../TEST_PLAN_ESP32.md).
+Etap 2 tego planu dotyczy nowej płytki **PCB V3 rev A** z podwoziem P2 (decyzja [D12](10_dziennik_decyzji.md#d12-nazewnictwo-wersji-v-elektronika-i-firmware-p-podwozie)).
 Ten rozdział zbiera wyniki i opisuje, jak przeprowadzić kolejne testy.
 
 ## 1. Stan planu testów (2026-12-04)

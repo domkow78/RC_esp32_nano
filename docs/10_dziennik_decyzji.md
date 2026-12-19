@@ -150,3 +150,62 @@ skaluje się do łazika z silnikami piastowymi (P5).
 
 **Konsekwencje.** Nowa warstwa `DriveTrain`, PID w szybszym takcie niż pętla 20 ms, zmiana poleceń w VCP.
 Napęd ESC + serwo zostaje jako implementacja zgodności z P2. Plan etapów: [12. Plan rozwoju platformy](12_plan_rozwoju_platformy.md).
+
+---
+
+## D10. P3 jako 4WD skid-steer
+
+**Data:** 2026-12-18
+
+**Kontekst.** Ryzyko R1 z [planu rozwoju](12_plan_rozwoju_platformy.md#7-ryzyka-i-otwarte-pytania): 4WD skid-steer
+czy 2WD z kółkiem podporowym. 2WD daje lepszą odometrię w domu i jest tańsze, 4WD lepiej radzi sobie z progami
+i ma tę samą kinematykę co docelowy łazik.
+
+**Decyzja.** P3 budujemy od razu jako 4WD skid-steer: 4 motoreduktory z enkoderami, jeden kanał MDD10A na stronę.
+
+**Konsekwencje.** Poślizg przy skręcie trzeba kompensować żyroskopem już w P3. Lista części: [13. Lista części P3](13_lista_czesci_P3.md).
+
+---
+
+## D11. ESP32-S3-DevKitC-1 jako sterownik od P3
+
+**Data:** 2026-12-18
+
+**Kontekst.** W P3 Nano ESP32 nie mieścił wszystkich linii: trzeba było zabrać UART0 i kanał WS2812B,
+a enkodery czytać tylko z dwóch kół z czterech. Brakowało też UART-u na przyszły GPS RTK.
+Rozważane: ESP32-S3 na płytce z wyprowadzonymi pinami, STM32, RP2350, Teensy 4.1.
+
+**Decyzja.** Od P3 sterownikiem bazy jest **ESP32-S3-DevKitC-1 w wersji N16R8**.
+
+**Dlaczego.**
+- Ten sam układ co Nano ESP32: firmware (pętla 20 ms, VCP, Wi-Fi, WebSocket) przechodzi bez przepisywania,
+  zmienia się płytka w `platformio.ini` i `pins.h`.
+- Numer pinu to numer GPIO, znika pułapka z przeliczaniem pinów (D5).
+- 4 liczniki PCNT i dość pinów na 4 enkodery, UART2 w rezerwie na GPS.
+- Moduł ESP32-S3-WROOM-1 można później przylutować na własnej płytce PCB (P4, P5).
+- STM32 / RP2350 / Teensy oznaczałyby utratę Wi-Fi albo przepisanie warstwy sprzętowej bez wyraźnego zysku w P3.
+
+**Konsekwencje.** Nowe środowisko w `platformio.ini`, nowy `pins.h` (bez `BOARD_HAS_PIN_REMAP`).
+WS2812B jako jeden łańcuch, MPU6050 bez linii INT, wolne I/O przez MCP23017.
+Nano ESP32 zostaje przy P2 i jako płytka testowa. Mapa pinów: [13. Lista części P3](13_lista_czesci_P3.md#3-połączenia-z-esp32-s3-devkitc-1-propozycja).
+
+---
+
+## D12. Nazewnictwo wersji: V (elektronika i firmware), P (podwozie)
+
+**Data:** 2026-12-18
+
+**Kontekst.** Powstaje nowa PCB pod Nano ESP32 na podwozie P2, a równolegle planowana jest platforma P3
+z ESP32-S3. Rozważano oznaczenie nowej płytki jako „V2.5”.
+
+**Decyzja.**
+- **V** = generacja elektroniki i firmware, **P** = podwozie, **PCB Vx rev A, B…** = rewizje płytki jednej wersji.
+- **V3** = Arduino Nano ESP32 z nową PCB, podwozie P2. Firmware V3 testujemy na nowej płytce z P2.
+- **V4** = ESP32-S3-DevKitC-1, podwozie P3.
+- Jeden firmware dla V3 i V4, osobne środowiska w `platformio.ini` (`env:v3_nano_p2`, `env:v4_s3_p3`).
+
+**Dlaczego.** Wersje idą w jednej linii bez numerów pośrednich. Wspólny kod sprawia, że poprawki z testów V3
+trafiają od razu do V4.
+
+**Konsekwencje.** Wybór platformy przy budowaniu przez środowisko PlatformIO, różnice w `pins.h`,
+konfiguracji platformy i implementacji `DriveTrain`.

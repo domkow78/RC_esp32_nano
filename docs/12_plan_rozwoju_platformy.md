@@ -20,12 +20,22 @@ Kod i decyzje z jednego etapu mają przechodzić do następnego bez przepisywani
 
 ## 2. Historia podwozi
 
-Żeby nie mylić podwozi z wersjami firmware (V1–V3), podwozia oznaczamy **P1, P2, P3…**
+Konwencja ([D12](10_dziennik_decyzji.md#d12-nazewnictwo-wersji-v-elektronika-i-firmware-p-podwozie)): **V** to generacja elektroniki i firmware,
+**P** to podwozie, a kolejne płytki jednej wersji to rewizje (**PCB V3 rev A, rev B…**).
+
+| Wersja | Sterownik | Podwozie | Stan |
+|---|---|---|---|
+| V1 | ATmega UNO + ESP8266 | P1 | archiwum |
+| V2 | Arduino Nano (ATmega) | P2 | archiwum |
+| **V3** | Arduino Nano ESP32 + nowa PCB | P2 | w budowie: test firmware V3 na nowej płytce z P2 |
+| **V4** | ESP32-S3-DevKitC-1 | P3 | plan |
+
+Podwozia:
 
 | Podwozie | Opis | Napęd i skręt | Wnioski |
 |---|---|---|---|
 | **P1** | 4 silniki DC z przekładnią (era V1) | skid-steer, komendy dyskretne `F/B/L/R/S` | prosty, ale bez płynnej regulacji i bez pomiaru ruchu |
-| **P2** | podwozie wyścigowe z silnikiem BLDC (V2, obecny firmware V3) | ESC + serwo (Ackermann) | **za szybkie** do precyzyjnej jazdy, ale dało dużo informacji o sterowaniu, failsafe i zakłóceniach |
+| **P2** | podwozie wyścigowe z silnikiem BLDC (V2, teraz V3) | ESC + serwo (Ackermann) | **za szybkie** do precyzyjnej jazdy, ale dało dużo informacji o sterowaniu, failsafe i zakłóceniach |
 | **P3** | platforma domowa, wolna i precyzyjna | **napęd różnicowy**, motoreduktory z enkoderami, PID | etap bieżący, patrz [4.1](#41-p3--platforma-domowa-z-napędem-różnicowym-etap-bieżący) |
 | P4 | platforma przejściowa, dom i utwardzony teren | napęd różnicowy, mocniejsze silniki | plan |
 | P5 | łazik podwórkowy | silniki piastowe BLDC z Hallami (hoverboard) | plan |
@@ -42,7 +52,7 @@ flowchart TB
         NAV["Lokalizacja, mapa, planowanie trasy"]
         CAM["Kamera, nagrywanie, wykrywanie"]
     end
-    subgraph LL["Piętro niskie (zawsze): Nano ESP32"]
+    subgraph LL["Piętro niskie (zawsze): ESP32-S3 (od P3: DevKitC-1)"]
         DRV["Napęd: PID kół, enkodery, odometria"]
         SAFE["Bezpieczeństwo: failsafe, e-stop, limity, akumulator"]
         RF["Radio nRF24 (sterowanie ręczne, kill)"]
@@ -86,16 +96,16 @@ obsługują każde podwozie. Podwozie przedstawia się w telemetrii (identyfikat
 **Cel.** Wolny, precyzyjny pojazd do jazdy po domu. Ma być poligonem dla regulacji prędkości, odometrii,
 fuzji z IMU i pierwszych trybów półautonomicznych z TF-Luna.
 
-**Podwozie i napęd (propozycja do zatwierdzenia)**
+**Podwozie i napęd (propozycja do zatwierdzenia, szczegóły: [13. Lista części P3](13_lista_czesci_P3.md))**
 
 | Element | Propozycja | Uwagi |
 |---|---|---|
 | Silniki | 4 × JGB37‑520 12 V z enkoderem Halla | przełożenie dobrać pod ok. 150–200 obr./min na wale |
-| Konfiguracja | 4WD skid-steer, silniki jednej strony sterowane razem | albo 2WD + kółko podporowe; w domu oba działają |
-| Sterownik silników | 2 × DRV8874 (wejścia PH/EN) albo podwójny mostek | jeden kanał na stronę, z pomiarem prądu |
+| Konfiguracja | 4WD skid-steer, silniki jednej strony sterowane razem | decyzja D10 |
+| Sterownik silników | Cytron MDD10A (2 × 10 A, PWM + DIR) | jeden kanał na stronę; prąd mierzony przez INA226 |
 | Koła | 85–100 mm | |
-| Rama | płyta aluminiowa albo druk 3D (PETG) | miejsce na elektronikę V3 i późniejszy LiDAR 2D |
-| Zasilanie | LiPo 3S jak teraz | bez zmian w torze zasilania V3 |
+| Rama | płyta aluminiowa albo druk 3D (PETG) | miejsce na elektronikę V4 i późniejszy LiDAR 2D |
+| Zasilanie | LiPo 3S jak teraz | tor zasilania jak w V3 |
 
 Przykładowe wartości: silnik ok. 185 obr./min przy 11,1 V i koło 85 mm (obwód 0,267 m) dają maks. ok. **0,8 m/s**.
 To w zupełności wystarcza w domu. Enkoder 11 impulsów/obr. silnika × 4 (zbocza A/B) × przełożenie ok. 1:56
@@ -103,7 +113,11 @@ daje ok. 2400 impulsów na obrót koła, czyli **ok. 0,1 mm drogi na impuls**.
 
 **Czujniki.** Enkodery (2 albo 4), MPU6050 (żyroskop do korekty kursu), TF-Luna (przeszkoda z przodu), pomiar akumulatora.
 
-**Oprogramowanie (zmiany w firmware V3)**
+**Oprogramowanie (V4: wspólny kod z V3, osobne środowisko budowania)**
+
+Jeden firmware, dwa środowiska w `platformio.ini`: `env:v3_nano_p2` (Nano ESP32, `EscServoDrive`) i `env:v4_s3_p3`
+(ESP32-S3, `DiffDriveDc`). Wspólne: `SystemManager`, VCP, Wi-Fi, telemetria. Różne: `pins.h`, konfiguracja platformy, sterownik napędu.
+
 
 1. Interfejs `DriveTrain` (v, ω + odometria). Obecny napęd ESC + serwo staje się jedną z implementacji
    (`EscServoDrive`, zgodność z P2).
@@ -114,10 +128,10 @@ daje ok. 2400 impulsów na obrót koła, czyli **ok. 0,1 mm drogi na impuls**.
 5. Panel WWW: prędkości zadane i zmierzone, ślad przejechanej drogi.
 6. Tryby półautonomiczne: jazda prosto na zadany dystans, obrót o zadany kąt, zatrzymanie przed przeszkodą (TF-Luna).
 
-**Budżet pinów (do weryfikacji).** P3 potrzebuje ok. 8 linii: 2 × (PH + EN) dla mostków i 2 × (A + B) dla enkoderów.
-Wolne są D0, D1 (UART0 nieużywany, logi idą przez USB), D4, A6, A7. D5 i D6 zwalniają się po ESC i serwie.
-Brakującą linię można wziąć z jednego kanału WS2812B. Uwaga: **sterownik PCNT z ESP-IDF przyjmuje numery GPIO, a nie Dx**,
-patrz pułapki w [rozdz. 2](02_sprzet.md#pułapki).
+**Sterownik i piny.** Od P3 sterownikiem bazy jest **ESP32-S3-DevKitC-1** (ten sam układ co Nano ESP32, wszystkie piny
+wyprowadzone, [D11](10_dziennik_decyzji.md#d11-esp32-s3-devkitc-1-jako-sterownik-od-p3)). Mieści 4 enkodery (4 liczniki PCNT),
+MDD10A, nRF24, TF-Luna i rezerwę UART na GPS RTK. Mapa pinów: [13. Lista części P3](13_lista_czesci_P3.md#3-połączenia-z-esp32-s3-devkitc-1-propozycja).
+Nano ESP32 zostaje przy P2 i jako płytka testowa.
 
 **Kryteria ukończenia P3**
 
@@ -220,17 +234,17 @@ z wyborem platformy w czasie kompilacji (`-DPLATFORM_P3`).
 
 | # | Temat | Kiedy rozstrzygnąć |
 |---|---|---|
-| R1 | 4WD skid-steer czy 2WD + kółko podporowe w P3 | przed zakupem części P3 |
-| R2 | Budżet pinów Nano ESP32 w P3 (czy wystarczy bez ekspandera) | przed projektem połączeń P3 |
+| R1 | ~~4WD skid-steer czy 2WD + kółko podporowe w P3~~ | rozstrzygnięte 2026-12-18: 4WD ([D10](10_dziennik_decyzji.md#d10-p3-jako-4wd-skid-steer)) |
+| R2 | ~~Budżet pinów Nano ESP32 w P3~~ | rozstrzygnięte 2026-12-18: ESP32-S3-DevKitC-1 ([D11](10_dziennik_decyzji.md#d11-esp32-s3-devkitc-1-jako-sterownik-od-p3)) |
 | R3 | PID w osobnym zadaniu FreeRTOS czy w przerwaniu timera (por. decyzja D4) | przy implementacji `DiffDriveDc` |
 | R4 | VCP czy micro-ROS między ESP32 a RPi | start P4 |
-| R5 | Czy Nano ESP32 wystarczy w P5, czy potrzebny mocniejszy sterownik bazy | start P5 |
+| R5 | Czy ESP32-S3 wystarczy w P5 (np. CAN, twarde czasy reakcji), czy inny sterownik bazy (STM32) | start P5 |
 | R6 | Źródło korekcji RTK (własna baza czy NTRIP) | start P5 |
 | R7 | Kwestie prawne i prywatności kamery patrolującej (zasięg nagrywania poza posesję) | start P5 |
 
 ## 8. Powiązane dokumenty
 
-- [1. Przegląd projektu](01_przeglad.md): wersje firmware V1–V3 i stan funkcji
+- [1. Przegląd projektu](01_przeglad.md): wersje V1–V4 i stan funkcji
 - [2. Sprzęt](02_sprzet.md): obecna elektronika, mapa pinów, pułapki
 - [10. Dziennik decyzji](10_dziennik_decyzji.md): decyzja D9 o napędzie różnicowym
 - [TODO.md](../TODO.md): bieżące zadania
@@ -246,3 +260,7 @@ z wyborem platformy w czasie kompilacji (`-DPLATFORM_P3`).
 | Data | Zmiana |
 |---|---|
 | 2026-12-18 | Pierwsza wersja: wizja, zasady Z1–Z5, etapy P3–P5, szkic `DriveTrain`, bezpieczeństwo, ryzyka |
+| 2026-12-18 | P3: sterownik zmieniony na MDD10A, odnośnik do listy części (rozdz. 13) |
+| 2026-12-18 | R1 rozstrzygnięte: P3 jako 4WD skid-steer |
+| 2026-12-18 | R2 rozstrzygnięte: od P3 sterownik ESP32-S3-DevKitC-1 |
+| 2026-12-18 | Nazewnictwo wersji (D12): V3 = Nano ESP32 + nowa PCB na P2, V4 = ESP32-S3 na P3 |

@@ -15,7 +15,8 @@ Zdalnie sterowany pojazd RC (napęd przez ESC, skręt serwem) z naciskiem na:
 |---|---|---|---|---|
 | V1 | 2024 | ATmega UNO + ESP8266 | Wi‑Fi TCP, komendy `F/B/L/R/S` | [backlog/Receiver/01_rx_atmega_uno](../backlog/Receiver/01_rx_atmega_uno) |
 | V2 | 2025 | Arduino Nano (odbiornik i nadajnik) | nRF24L01, opcjonalnie IMU w nadajniku | [backlog/Receiver/02_rx_atmega_nano](../backlog/Receiver/02_rx_atmega_nano), [backlog/Transmitter/02_tx_nano](../backlog/Transmitter/02_tx_nano) |
-| **V3** | 2026 | **Arduino Nano ESP32** (ESP32-S3) | nRF24L01 + Wi‑Fi do diagnostyki | [src/](../src) ← **ta dokumentacja** |
+| **V3** | 2026 | **Arduino Nano ESP32** (ESP32-S3) + nowa PCB, podwozie P2 | nRF24L01 + Wi‑Fi do diagnostyki | [src/](../src) ← **ta dokumentacja** |
+| V4 | plan | ESP32-S3-DevKitC-1, podwozie P3 (4WD, napęd różnicowy) | jak V3 + enkodery, PID, odometria | wspólny kod z V3, patrz [12. Plan rozwoju](12_plan_rozwoju_platformy.md) |
 
 Analizy wcześniejszych wersji są w [doc/g_models](../doc/g_models).
 

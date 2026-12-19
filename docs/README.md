@@ -1,6 +1,7 @@
 # Dokumentacja projektu RC_esp32_nano (V3)
 
-Szczegółowa dokumentacja firmware pojazdu RC opartego na **Arduino Nano ESP32** (wersja V3).
+Szczegółowa dokumentacja firmware pojazdu RC opartego na **Arduino Nano ESP32** (wersja V3, podwozie P2, nowa PCB w budowie).
+Kolejna wersja **V4** (ESP32-S3-DevKitC-1, podwozie P3) jest opisana w rozdziałach [12](12_plan_rozwoju_platformy.md) i [13](13_lista_czesci_P3.md).
 Opisuje **stan faktyczny kodu** (stan na 2026-12-04, commit `970e744`), a nie tylko stan docelowy.
 
 > Starsze dokumenty w katalogu głównym repo (`Software_Architecture_2026.md`, `VCP_Specification_v1.0.md`,
@@ -11,7 +12,7 @@ Opisuje **stan faktyczny kodu** (stan na 2026-12-04, commit `970e744`), a nie ty
 
 | # | Rozdział | O czym |
 |---|---|---|
-| 1 | [Przegląd projektu](01_przeglad.md) | cel, wersje V1–V3, co działa, a co jest planowane |
+| 1 | [Przegląd projektu](01_przeglad.md) | cel, wersje V1–V4, co działa, a co jest planowane |
 | 2 | [Sprzęt](02_sprzet.md) | moduły, zasilanie, pełna mapa pinów Dx ↔ GPIO, pułapki |
 | 3 | [Architektura firmware](03_architektura_firmware.md) | katalogi, warstwy, moduły, zależności, model danych |
 | 4 | [Działanie w czasie pracy](04_dzialanie_w_czasie_pracy.md) | start, pętla 20 ms, maszyna stanów, failsafe, napęd |
@@ -23,6 +24,7 @@ Opisuje **stan faktyczny kodu** (stan na 2026-12-04, commit `970e744`), a nie ty
 | 10 | [Dziennik decyzji](10_dziennik_decyzji.md) | dlaczego zrobiliśmy to tak, a nie inaczej |
 | 11 | [Znane problemy i rozbieżności](11_znane_problemy.md) | lista błędów, braków i niezgodności ze specyfikacją |
 | 12 | [Plan rozwoju platformy](12_plan_rozwoju_platformy.md) | **plan na przyszłość**: podwozia P1–P5, od platformy domowej do łazika patrolującego |
+| 13 | [Lista części P3](13_lista_czesci_P3.md) | proponowane części dla platformy P3, mapa pinów, szacunek kosztów |
 
 ## Stan w skrócie
 
@@ -43,6 +45,7 @@ Opisuje **stan faktyczny kodu** (stan na 2026-12-04, commit `970e744`), a nie ty
 
 ## Konwencje
 
+- **V** to generacja elektroniki i firmware, **P** to podwozie, **PCB rev** to rewizja płytki (decyzja D12).
 - **Dx / Ax** to numery pinów z nadruku na płytce Nano ESP32. **GPIOn** to numer pinu układu ESP32-S3.
   Różnica jest ważna, patrz [2. Sprzęt](02_sprzet.md#4-numeracja-pinów-dx-a-gpio).
 - Ścieżki do plików są względne wobec katalogu głównego repozytorium.
